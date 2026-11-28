@@ -18,18 +18,27 @@ export function useProjects() {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
-    projectsClient.list(controller.signal).then((items) => {
-      if (!controller.signal.aborted) setProjects(items);
-    }).catch((failure: Error) => {
-      if (!controller.signal.aborted) setError(failure);
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoading(false);
-    });
+    projectsClient
+      .list(controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) setProjects(items);
+      })
+      .catch((failure: Error) => {
+        if (!controller.signal.aborted) setError(failure);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
   }, [retry]);
 
-  function select(project: ProjectSummary) { setDeleteError(null); setSelected(project); }
-  function close() { if (!busy.current) setSelected(null); }
+  function select(project: ProjectSummary) {
+    setDeleteError(null);
+    setSelected(project);
+  }
+  function close() {
+    if (!busy.current) setSelected(null);
+  }
   async function remove() {
     if (!selected || busy.current) return;
     busy.current = true;
@@ -39,10 +48,24 @@ export function useProjects() {
       await projectsClient.remove(selected.id);
       setProjects((items) => items.filter((project) => project.id !== selected.id));
       setSelected(null);
-    } catch (failure) { setDeleteError(failure as Error); }
-    finally { busy.current = false; setDeleting(false); }
+    } catch (failure) {
+      setDeleteError(failure as Error);
+    } finally {
+      busy.current = false;
+      setDeleting(false);
+    }
   }
 
-  return { projects, loading, error, reload: () => setRetry((value) => value + 1),
-    selected, deleting, deleteError, select, close, remove };
+  return {
+    projects,
+    loading,
+    error,
+    reload: () => setRetry((value) => value + 1),
+    selected,
+    deleting,
+    deleteError,
+    select,
+    close,
+    remove,
+  };
 }

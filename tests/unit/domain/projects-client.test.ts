@@ -48,4 +48,22 @@ describe("Projects REST client (#33, #34)", () => {
     await expect(projectsClient.create({ ...savedProject, title: " " })).rejects.toThrow();
     expect(fetcher).not.toHaveBeenCalled();
   });
+
+  it("rejects a response for a different project instead of restoring unrelated data", async () => {
+    fetcher.mockImplementation(() => response({ ...savedProject, id: "7b03b865-9118-406a-a63e-f14d18725903" }));
+    await expect(projectsClient.get(savedProject.id)).rejects.toThrow("diferente do solicitado");
+    await expect(projectsClient.update(savedProject.id, savedProject)).rejects.toThrow("diferente do solicitado");
+  });
+
+  it("propagates cancelled requests without turning them into a service error", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    fetcher.mockRejectedValue(new DOMException("Aborted", "AbortError"));
+    await expect(projectsClient.list(controller.signal)).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("rejects a non-JSON success response with a safe message", async () => {
+    fetcher.mockResolvedValue(new Response("<html>unavailable</html>"));
+    await expect(projectsClient.list()).rejects.toThrow("resposta inválida");
+  });
 });

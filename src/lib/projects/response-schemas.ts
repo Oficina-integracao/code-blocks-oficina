@@ -12,6 +12,10 @@ export const projectDocumentSchema = projectSummarySchema.extend({
   generated_code: z.string(),
 });
 export const projectListSchema = z.object({ projects: z.array(projectSummarySchema) });
-export const createdProjectSchema = projectSummarySchema.pick({ id: true, title: true, created_at: true });
+export const createdProjectSchema = projectSummarySchema.pick({
+  id: true,
+  title: true,
+  created_at: true,
+});
 export const updatedProjectSchema = projectSummarySchema.pick({ id: true, updated_at: true });
 export const deletedProjectSchema = z.object({ success: z.literal(true) });
