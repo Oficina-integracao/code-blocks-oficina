@@ -6,6 +6,16 @@ Defines the administrative interface for managing authorized students on the pla
 
 ---
 
+## Common Rules
+
+- **401 Unauthorized** (no session): `{ "error": "Unauthorized" }`
+- **403 Forbidden** (authenticated, not `ADMIN`): `{ "error": "Access denied: Administrator role required" }`
+- **400 Bad Request**: invalid body or student id.
+- **500 Internal Server Error**: `{ "error": "Internal server error" }`
+- Authorized e-mails are stored in `authorized_students`. The login flow (T029) MUST check this table.
+
+---
+
 ## 1. List Students
 
 - **Method / Route**: `GET /api/admin/students`
@@ -19,12 +29,16 @@ Defines the administrative interface for managing authorized students on the pla
         "email": "aluno1@utfpr.edu.br",
         "full_name": "Aluno Exemplo UTFPR",
         "role": "ALUNO",
+        "status": "ATIVO",
         "projects_count": 3,
         "created_at": "2026-09-19T08:00:00Z"
       }
     ]
   }
   ```
+- **status**: `ATIVO` (profile and authorization), `PENDENTE` (authorized, never signed in) or
+  `NAO_AUTORIZADO` (profile without authorization).
+- **id**: profile id when the student has signed in, otherwise the authorization id.
 - **Error (403 Forbidden)**:
   ```json
   { "error": "Access denied: Administrator role required" }
@@ -55,6 +69,7 @@ Defines the administrative interface for managing authorized students on the pla
     "created_at": "2026-09-19T11:40:00Z"
   }
   ```
+- **Error (409 Conflict)**: `{ "error": "Student already authorized" }`
 
 ---
 
@@ -62,6 +77,8 @@ Defines the administrative interface for managing authorized students on the pla
 
 - **Method / Route**: `DELETE /api/admin/students/:id`
 - **Authorization**: Caller MUST have role `ADMIN`.
+- **Effect**: removes the authorization only. Profile and projects are kept. Administrators and
+  students without authorization return 404.
 - **Response (200 OK)**:
   ```json
   { "success": true, "message": "Student registration removed successfully" }
