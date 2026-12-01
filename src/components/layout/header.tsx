@@ -6,11 +6,15 @@ import { usePathname } from "next/navigation";
 import { Blocks, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { InstitutionalLogos } from "@/components/layout/institutional-logos";
+import { NavLinks } from "@/components/layout/nav-links";
+import { UserMenu } from "@/components/layout/user-menu";
+import type { Viewer } from "@/lib/session/viewer";
 
-export function Header() {
+export function Header({ viewer }: { viewer: Viewer | null }) {
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const close = () => setIsOpen(false);
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape" && isOpen) {
@@ -24,7 +28,7 @@ export function Header() {
       <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-2 sm:px-6 lg:grid-cols-[auto_auto_1fr] lg:gap-x-6">
         <Link
           href="/"
-          onClick={() => setIsOpen(false)}
+          onClick={close}
           className="flex items-center gap-2.5 justify-self-start rounded-md text-sm font-bold tracking-tight text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 sm:text-base"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-arduino-light text-arduino-dark">
@@ -56,22 +60,8 @@ export function Header() {
             isOpen ? "flex" : "hidden",
           )}
         >
-          <Link
-            href="/"
-            aria-current={pathname === "/" ? "page" : undefined}
-            onClick={() => setIsOpen(false)}
-            className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 aria-[current=page]:text-arduino-dark"
-          >
-            Início
-          </Link>
-          <Link
-            href="/workspace"
-            aria-current={pathname === "/workspace" ? "page" : undefined}
-            onClick={() => setIsOpen(false)}
-            className="rounded-lg bg-arduino-dark px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
-          >
-            Acessar Workspace
-          </Link>
+          <NavLinks viewer={viewer} pathname={pathname} onNavigate={close} />
+          {viewer && <UserMenu viewer={viewer} />}
         </nav>
       </div>
     </header>

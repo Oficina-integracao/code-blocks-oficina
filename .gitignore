@@ -11,6 +11,8 @@ dist/
 
 # Testing & Coverage
 coverage/
+test-results/
+playwright-report/
 *.lcov
 
 # Environment files

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { getViewer } from "@/lib/session/viewer";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,15 +16,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const viewer = await getViewer();
   return (
     <html lang="pt-BR">
       <body className="flex min-h-dvh flex-col bg-slate-50 text-slate-900 antialiased">
-        <Header />
+        <Header viewer={viewer} />
         <div className="flex flex-1 flex-col">{children}</div>
         <Footer />
       </body>
