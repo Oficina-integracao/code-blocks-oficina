@@ -27,6 +27,14 @@ export class UnauthorizedError extends DomainError {
   }
 }
 
+export class ForbiddenError extends DomainError {
+  constructor(message: string = "Access denied: Administrator role required") {
+    super(message);
+  }
+}
+
+export class ConflictError extends DomainError {}
+
 export class ValidationError extends DomainError {
   public readonly fieldErrors?: Record<string, string[]>;
 

@@ -40,6 +40,7 @@ export const createStudentSchema = z.object({
     .string({ required_error: "O e-mail do aluno é obrigatório." })
     .trim()
     .email({ message: "Formato de e-mail inválido." })
+    .max(255, { message: "O e-mail deve ter no máximo 255 caracteres." })
     .toLowerCase(),
   full_name: z.string().trim().max(255).optional(),
 });
